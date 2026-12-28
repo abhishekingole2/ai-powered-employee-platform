@@ -53,7 +53,7 @@ branch. It introduces:
 
 - PostgreSQL with the `pgvector` extension for storing document embeddings.
 - `knowledge_documents` and `knowledge_chunks` SQLAlchemy models.
-- A 768-dimensional vector column for the default `nomic-embed-text` Ollama embedding model.
+- A 768-dimensional vector column for the default `nomic-embed-text:v1.5` Ollama embedding model.
 - HNSW cosine-distance indexing for approximate nearest-neighbor retrieval.
 - A simple overlapping text chunker and a batched Ollama embedding client.
 - Unit tests for chunking and embedding response validation.
@@ -79,12 +79,12 @@ implementation steps; they are not yet exposed as API endpoints.
 Pull the embedding model before using the embedding client:
 
 ```powershell
-ollama pull nomic-embed-text
+ollama pull nomic-embed-text:v1.5
 ```
 
-Both document chunks and user questions must be embedded with the same model and
-dimension. The application validates the returned vector length before storing or
-searching it.
+Document chunks use Nomic's `search_document:` task prefix and user questions use
+`search_query:`. Both must use the same model and dimension. The application
+validates the returned vector length before storing or searching it.
 
 ## Tech Stack
 
