@@ -3,6 +3,7 @@ uvicorn
 pydantic
 sqlalchemy
 psycopg[binary]
+pgvector
 pytest
 python-dotenv
 alembic
@@ -10,3 +11,5 @@ pwdlib[argon2]
 pyjwt
 httpx
 jinja2
+pypdf
+python-docx
