@@ -46,6 +46,46 @@ Available tools:
 
 The model selects from an application-defined allowlist; it cannot submit SQL. Personal project and leave tools scope their database queries to the authenticated user’s employee link. The current service executes the first tool call returned for a turn.
 
+## Retrieval-Augmented Generation (RAG)
+
+The first RAG foundation is being added on the `feature/rag-pgvector-foundation`
+branch. It introduces:
+
+- PostgreSQL with the `pgvector` extension for storing document embeddings.
+- `knowledge_documents` and `knowledge_chunks` SQLAlchemy models.
+- A 768-dimensional vector column for the default `nomic-embed-text` Ollama embedding model.
+- HNSW cosine-distance indexing for approximate nearest-neighbor retrieval.
+- A simple overlapping text chunker and a batched Ollama embedding client.
+- Unit tests for chunking and embedding response validation.
+
+The intended ingestion and retrieval flow is:
+
+```text
+PDF / DOCX / TXT
+  → text extraction
+  → overlapping chunks
+  → Ollama / nomic-embed-text
+  → PostgreSQL / pgvector
+  → cosine-similarity retrieval
+  → relevant context
+  → Ollama / Qwen2.5 7B
+  → answer with source citations
+```
+
+The current branch contains the storage and embedding foundation. Document upload,
+full ingestion, semantic retrieval, and RAG answer generation are subsequent
+implementation steps; they are not yet exposed as API endpoints.
+
+Pull the embedding model before using the embedding client:
+
+```powershell
+ollama pull nomic-embed-text
+```
+
+Both document chunks and user questions must be embedded with the same model and
+dimension. The application validates the returned vector length before storing or
+searching it.
+
 ## Tech Stack
 
 - **Language:** Python
