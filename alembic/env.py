@@ -5,6 +5,7 @@ from sqlalchemy import pool
 
 from alembic import context
 from app.models import Base
+import app.rag_models  # Register RAG tables in shared Base metadata.
 import os
 
 from dotenv import load_dotenv
