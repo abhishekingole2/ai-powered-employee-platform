@@ -90,9 +90,9 @@ validates the returned vector length before storing or searching it.
 
 - **Language:** Python
 - **API:** FastAPI, Pydantic
-- **Persistence:** SQLAlchemy, PostgreSQL, Alembic
+- **Persistence:** SQLAlchemy, PostgreSQL, pgvector, Alembic
 - **Authentication:** JWT, `pwdlib` password hashing
-- **AI:** Ollama, Qwen2.5 7B, HTTPX
+- **AI:** Ollama, Qwen2.5 7B, Nomic Embed Text v1.5, HTTPX
 - **Web UI:** Jinja2, HTML, CSS, JavaScript
 - **Testing:** pytest
 - **Packaging:** Docker, Docker Compose
@@ -111,7 +111,9 @@ validates the returned vector length before storing or searching it.
 │   ├── database.py           # SQLAlchemy engine and request sessions
 │   ├── llm_provider.py       # Ollama HTTP provider
 │   ├── main.py               # FastAPI API and UI routes
-│   ├── models.py             # SQLAlchemy models
+│   ├── models.py             # Core SQLAlchemy models
+│   ├── rag_models.py         # Knowledge documents and pgvector chunks
+│   ├── rag/                  # Chunking and embedding utilities
 │   ├── prompts.py            # System instructions and examples
 │   ├── schemas.py            # Pydantic schemas
 │   ├── security.py           # Password/JWT helpers and role dependency
@@ -160,10 +162,9 @@ The commands below use PowerShell. They assume a PostgreSQL server is available 
 
    ```powershell
    alembic current
-   alembic upgrade head
    ```
 
-   Do not run `upgrade head` against a blank database or an existing database until its schema, current revision, backup, and the data effects of the revisions have been reviewed.
+   Do not run `alembic upgrade head` against a blank database or an existing database until its schema, current revision, backup, and the data effects of every pending revision have been reviewed. This is especially important because revision `40f2f7beb152` truncates `ai_tool_calls`.
 
 6. Install/load the model and ensure Ollama is running on the host:
 
@@ -210,7 +211,7 @@ Run the automated suite from the repository root:
 pytest -q
 ```
 
-The current suite contains **17 passing tests**.
+The RAG foundation adds nine tests across chunking and embedding behavior. Run the full suite locally to verify the existing tests and these new tests together.
 
 ## Example AI Queries
 
